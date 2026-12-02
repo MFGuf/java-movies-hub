@@ -75,3 +75,33 @@ public class MoviesApiTest {
                 {movieJson("Фильм", 1887), ErrorResponse.invalidYearDetail()},
                 {movieJson("Фильм", Year.now().getValue() + 2), ErrorResponse.invalidYearDetail()}
         };
+        for (Object[] c : cases) {
+            assertError(post((String) c[0], JSON), 422, (String) c[1]);
+        }
+        assertError(post(movieJson("Фильм", 2000), "text/plain"),
+                415, ErrorResponse.UNSUPPORTED_MEDIA_TYPE_ERROR);
+        assertError(post("{", JSON), 400, ErrorResponse.INVALID_JSON_ERROR);
+    }
+
+    private static HttpResponse<String> post(String body, String contentType) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies"))
+                .header("Content-Type", contentType)
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .build();
+        return client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }
+
+    private static String movieJson(String title, int year) {
+        JsonObject json = new JsonObject();
+        json.addProperty("title", title);
+        json.addProperty("year", year);
+        return json.toString();
+    }
+
+    private static void assertError(HttpResponse<String> response, int status, String expected) {
+        assertEquals(status, response.statusCode(), response.body());
+        assertTrue(JsonParser.parseString(response.body()).getAsJsonObject().has("error"), response.body());
+        assertTrue(response.body().contains(expected), response.body());
+    }
+}
