@@ -1,8 +1,11 @@
 package ru.practicum.moviehub.http;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import ru.practicum.moviehub.api.ErrorResponse;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -10,13 +13,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Collections;
+import java.time.Year;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MoviesApiTest {
     private static final String BASE = "http://localhost:8080";
+    private static final String JSON = "application/json";
     private static MoviesServer server;
     private static HttpClient client;
 
@@ -31,7 +35,6 @@ public class MoviesApiTest {
 
     @AfterAll
     static void afterAll() {
-        // !!! Реализуйте метод afterAll
         server.stop();
     }
 
@@ -56,4 +59,19 @@ public class MoviesApiTest {
         assertTrue(body.startsWith("[") && body.endsWith("]"),
                 "Ожидается JSON-массив");
     }
-}
+
+    @Test
+    void postMovies_coversAllCases() throws Exception {
+        HttpResponse<String> created = post(movieJson("Интерстеллар", 2014), JSON);
+        assertEquals(201, created.statusCode(), created.body());
+        JsonObject movie = JsonParser.parseString(created.body()).getAsJsonObject();
+        assertTrue(movie.has("id"));
+        assertEquals("Интерстеллар", movie.get("title").getAsString());
+        assertEquals(2014, movie.get("year").getAsInt());
+
+        Object[][] cases = {
+                {movieJson("", 2000), ErrorResponse.EMPTY_TITLE_DETAIL},
+                {movieJson("a".repeat(101), 2000), ErrorResponse.LONG_TITLE_DETAIL},
+                {movieJson("Фильм", 1887), ErrorResponse.invalidYearDetail()},
+                {movieJson("Фильм", Year.now().getValue() + 2), ErrorResponse.invalidYearDetail()}
+        };
