@@ -21,10 +21,10 @@ public class MoviesHandler extends BaseHttpHandler { // Расширьте ба�
     public void handle(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod();
         if (method.equalsIgnoreCase("GET")) {
-            if (MoviesStore.getAllMoviesList().isEmpty()) {
+            if (ms.getAllMoviesList().isEmpty()) {
                 sendJson(ex, 200, "[]");
             } else {
-                sendJson(ex, 200, gson.toJson(MoviesStore.getAllMoviesList()));
+                sendJson(ex, 200, gson.toJson(ms.getAllMoviesList()));
             }
         } else if (method.equalsIgnoreCase("POST")) {
             String contentType = ex.getRequestHeaders().getFirst("Content-Type");

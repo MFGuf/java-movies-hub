@@ -1,12 +1,9 @@
 package ru.practicum.moviehub.model;
 
-import ru.practicum.moviehub.store.MoviesStore;
-
 public class Movie {
     private String title; // название
     private int year; // год выпуска
     private int id;
-    private static MoviesStore moviesStore = new MoviesStore();
 
     public Movie(String title, int year, int id) {
         this.title = title;

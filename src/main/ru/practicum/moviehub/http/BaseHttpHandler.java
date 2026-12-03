@@ -14,7 +14,7 @@ public abstract class BaseHttpHandler implements HttpHandler {
         ex.getResponseHeaders().set("Content-type", CT_JSON);
         ex.sendResponseHeaders(status, json.getBytes(StandardCharsets.UTF_8).length);
         try (OutputStream os = ex.getResponseBody()) {
-            os.write(json.getBytes());
+            os.write(json.getBytes(StandardCharsets.UTF_8));
         }
     }
 
