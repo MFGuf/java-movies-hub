@@ -12,7 +12,7 @@ public abstract class BaseHttpHandler implements HttpHandler {
 
     protected void sendJson(HttpExchange ex, int status, String json) throws IOException {
         ex.getResponseHeaders().set("Content-type", CT_JSON);
-        ex.sendResponseHeaders(status, json.getBytes().length);
+        ex.sendResponseHeaders(status, json.getBytes(StandardCharsets.UTF_8).length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(json.getBytes());
         }

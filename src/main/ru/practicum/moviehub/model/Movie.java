@@ -8,11 +8,10 @@ public class Movie {
     private int id;
     private static MoviesStore moviesStore = new MoviesStore();
 
-    public Movie(String title, int year) {
+    public Movie(String title, int year, int id) {
         this.title = title;
         this.year = year;
-        moviesStore.add(new Movie(title, year));
-        this.id = moviesStore.getId();
+        this.id = id;
     }
 
     public int getYear() {
@@ -21,5 +20,18 @@ public class Movie {
 
     public String getTitle() {
         return title;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    @Override
+    public String toString() {
+        return "Movie{" +
+                "title='" + title + '\'' +
+                ", year=" + year +
+                ", id=" + id +
+                '}';
     }
 }
