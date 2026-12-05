@@ -14,7 +14,7 @@ public class MoviesStore {
         return allMoviesList;
     }
 
-    public Movie add(String title, int year) {
+    public static Movie add(String title, int year) {
         id++;
         Movie movie = new Movie(title, year, id);
         allMoviesList.add(movie);
@@ -29,6 +29,18 @@ public class MoviesStore {
             return Optional.empty();
         } else {
             return foundMovie;
+        }
+    }
+
+    public static boolean delete(int id) {
+        Optional<Movie> foundMovie = allMoviesList.stream()
+                .filter(movie -> movie.getId() == id)
+                .findFirst();
+        if (foundMovie.isEmpty()) {
+            return false;
+        } else {
+            allMoviesList.remove(foundMovie.get());
+            return true;
         }
     }
 }

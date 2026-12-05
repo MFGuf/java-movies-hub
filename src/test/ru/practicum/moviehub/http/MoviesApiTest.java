@@ -114,16 +114,15 @@ public class MoviesApiTest {
     @Test
     void getMoviesID() throws Exception {
         Gson gson = new Gson();
+        Movie added = MoviesStore.add("Гарри Поттер", 2001);
         HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(BASE + "/movies/1"))
+                .uri(URI.create(BASE + "/movies/" + added.getId()))
                 .GET()
                 .build();
 
         HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         assertEquals(200, resp.statusCode());
-        Movie expected = MoviesStore.getAllMoviesList().getFirst();
-        Movie actual = gson.fromJson(resp.body(), Movie.class);
-        assertEquals(expected, actual);
+        assertEquals(gson.toJson(added), resp.body());
 
 
         req = HttpRequest.newBuilder()
@@ -146,9 +145,10 @@ public class MoviesApiTest {
     @Test
     void deleteMovie() throws Exception {
         Gson gson = new Gson();
+        Movie added = MoviesStore.add("Интерстеллар", 2014);
         HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(BASE + "/movies/1"))
-                .GET()
+                .uri(URI.create(BASE + "/movies/" + added.getId()))
+                .DELETE()
                 .build();
 
         HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -158,7 +158,7 @@ public class MoviesApiTest {
 
         req = HttpRequest.newBuilder()
                 .uri(URI.create(BASE + "/movies/100"))
-                .GET()
+                .DELETE()
                 .build();
         resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         assertEquals(404, resp.statusCode());
@@ -166,7 +166,7 @@ public class MoviesApiTest {
 
         req = HttpRequest.newBuilder()
                 .uri(URI.create(BASE + "/movies/one"))
-                .GET()
+                .DELETE()
                 .build();
         resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         assertEquals(400, resp.statusCode());

@@ -109,6 +109,21 @@ public class MoviesHandler extends BaseHttpHandler {
 
             Movie createdMovie = ms.add(title, year);
             sendJson(ex, 201, gson.toJson(createdMovie));
+        } else if (method.equalsIgnoreCase("DELETE")) {
+            String[] url = ex.getRequestURI().getPath().split("/");
+            if (url.length == 3 && url[1].equals("movies")) {
+                try {
+                    int id = Integer.parseInt(url[2]);
+
+                    if (ms.delete(id)) {
+                        sendNoContent(ex);
+                    } else {
+                        sendJson(ex, 404, gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR));
+                    }
+                } catch (NumberFormatException e) {
+                    sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_ID_ERROR));
+                }
+            }
         }
     }
 }
