@@ -12,19 +12,40 @@ import java.nio.charset.StandardCharsets;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-public class MoviesHandler extends BaseHttpHandler { // Расширьте базовый класс BaseHttpHandler
+public class MoviesHandler extends BaseHttpHandler {
     private final Gson gson = new Gson();
-    MoviesStore ms = new MoviesStore();
+    MoviesStore ms;
+
+    public MoviesHandler(MoviesStore ms) {
+        this.ms = ms;
+    }
 
     @Override
     public void handle(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod();
         if (method.equalsIgnoreCase("GET")) {
-            if (ms.getAllMoviesList().isEmpty()) {
-                sendJson(ex, 200, "[]");
-            } else {
-                sendJson(ex, 200, gson.toJson(ms.getAllMoviesList()));
+            String[] url = ex.getRequestURI().getPath().split("/");
+            if (url.length == 2 && url[1].equals("movies")) {
+                if (ms.getAllMoviesList().isEmpty()) {
+                    sendJson(ex, 200, "[]");
+                } else {
+                    sendJson(ex, 200, gson.toJson(ms.getAllMoviesList()));
+                }
+            } else if (url.length == 3 && url[1].equals("movies")) {
+                try {
+                    int id = Integer.parseInt(url[2]);
+                    Optional<Movie> foundMovie = ms.get(id);
+
+                    if (foundMovie.isEmpty()) {
+                        sendJson(ex, 404, gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR));
+                    } else {
+                        sendJson(ex, 200, gson.toJson(foundMovie));
+                    }
+                } catch (NumberFormatException e) {
+                    sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_ID_ERROR));
+                }
             }
         } else if (method.equalsIgnoreCase("POST")) {
             String contentType = ex.getRequestHeaders().getFirst("Content-Type");

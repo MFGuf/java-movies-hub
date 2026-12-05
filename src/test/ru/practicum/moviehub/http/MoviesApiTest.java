@@ -1,11 +1,15 @@
 package ru.practicum.moviehub.http;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions.*;
 import ru.practicum.moviehub.api.ErrorResponse;
+import ru.practicum.moviehub.model.Movie;
+import ru.practicum.moviehub.store.MoviesStore;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -28,6 +32,7 @@ public class MoviesApiTest {
     static void beforeAll() throws Exception {
         server = new MoviesServer(8080);
         client = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(2))
                 .build();
         server.start();
@@ -103,5 +108,37 @@ public class MoviesApiTest {
         assertEquals(status, response.statusCode(), response.body());
         assertTrue(JsonParser.parseString(response.body()).getAsJsonObject().has("error"), response.body());
         assertTrue(response.body().contains(expected), response.body());
+    }
+
+    @Test
+    void getMoviesID() throws Exception {
+        Gson gson = new Gson();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/1"))
+                .GET()
+                .build();
+
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, resp.statusCode());
+        Movie expected = MoviesStore.getAllMoviesList().getFirst();
+        Movie actual = gson.fromJson(resp.body(), Movie.class);
+        assertEquals(expected, actual);
+
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/100"))
+                .GET()
+                .build();
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(404, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR), resp.body());
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/one"))
+                .GET()
+                .build();
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(400, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.INVALID_ID_ERROR), resp.body());
     }
 }

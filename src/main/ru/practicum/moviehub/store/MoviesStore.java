@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class MoviesStore {
-    private int id = 0;
+    private static int id = 0;
     private static final List<Movie> allMoviesList = new LinkedList<>();
 
     public static List<Movie> getAllMoviesList() {
@@ -21,9 +21,9 @@ public class MoviesStore {
         return movie;
     }
 
-    public static Optional<Movie> get(String title, int year) {
+    public static Optional<Movie> get(int id) {
         Optional<Movie> foundMovie = allMoviesList.stream()
-                .filter(movie -> movie.getTitle().equalsIgnoreCase(title) && movie.getYear() == year)
+                .filter(movie -> movie.getId() == id)
                 .findFirst();
         if (foundMovie.isEmpty()) {
             return Optional.empty();
