@@ -11,6 +11,7 @@ import ru.practicum.moviehub.api.ErrorResponse;
 import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -123,6 +124,36 @@ public class MoviesApiTest {
         Movie expected = MoviesStore.getAllMoviesList().getFirst();
         Movie actual = gson.fromJson(resp.body(), Movie.class);
         assertEquals(expected, actual);
+
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/100"))
+                .GET()
+                .build();
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(404, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR), resp.body());
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/one"))
+                .GET()
+                .build();
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(400, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.INVALID_ID_ERROR), resp.body());
+    }
+
+    @Test
+    void deleteMovie() throws Exception {
+        Gson gson = new Gson();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies/1"))
+                .GET()
+                .build();
+
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(204, resp.statusCode());
+        assertTrue(resp.body().isEmpty(), "Тело должно быть пустым");
 
 
         req = HttpRequest.newBuilder()
