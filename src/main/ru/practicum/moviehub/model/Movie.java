@@ -1,5 +1,7 @@
 package ru.practicum.moviehub.model;
 
+import java.util.Objects;
+
 public class Movie {
     private String title; // название
     private int year; // год выпуска
@@ -30,5 +32,17 @@ public class Movie {
                 ", year=" + year +
                 ", id=" + id +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Movie movie = (Movie) o;
+        return year == movie.year && id == movie.id && Objects.equals(title, movie.title);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title, year, id);
     }
 }

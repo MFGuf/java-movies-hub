@@ -41,7 +41,7 @@ public class MoviesHandler extends BaseHttpHandler {
                     if (foundMovie.isEmpty()) {
                         sendJson(ex, 404, gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR));
                     } else {
-                        sendJson(ex, 200, gson.toJson(foundMovie));
+                        sendJson(ex, 200, gson.toJson(foundMovie.get()));
                     }
                 } catch (NumberFormatException e) {
                     sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_ID_ERROR));
