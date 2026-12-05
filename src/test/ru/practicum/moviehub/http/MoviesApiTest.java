@@ -11,7 +11,6 @@ import ru.practicum.moviehub.api.ErrorResponse;
 import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -96,11 +95,11 @@ public class MoviesApiTest {
         assertEquals("Интерстеллар", movie.get("title").getAsString());
         assertEquals(2014, movie.get("year").getAsInt());
 
-        Object[][] cases = {
-                {movieJson("", 2000), ErrorResponse.EMPTY_TITLE_DETAIL},
-                {movieJson("a".repeat(101), 2000), ErrorResponse.LONG_TITLE_DETAIL},
-                {movieJson("Фильм", 1887), ErrorResponse.invalidYearDetail()},
-                {movieJson("Фильм", Year.now().getValue() + 2), ErrorResponse.invalidYearDetail()}
+        Object[][] cases = new Object[][] {
+                new Object[]{movieJson("", 2000), ErrorResponse.EMPTY_TITLE_DETAIL},
+                new Object[]{movieJson("a".repeat(101), 2000), ErrorResponse.LONG_TITLE_DETAIL},
+                new Object[]{movieJson("Фильм", 1887), ErrorResponse.invalidYearDetail()},
+                new Object[]{movieJson("Фильм", Year.now().getValue() + 2), ErrorResponse.invalidYearDetail()}
         };
         for (Object[] c : cases) {
             assertError(post((String) c[0], JSON), 422, (String) c[1]);
