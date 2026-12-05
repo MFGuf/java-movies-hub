@@ -19,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Year;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -64,6 +65,26 @@ public class MoviesApiTest {
         String body = resp.body().trim();
         assertTrue(body.startsWith("[") && body.endsWith("]"),
                 "Ожидается JSON-массив");
+    }
+
+    @Test
+    void getAllMovies() throws Exception {
+        Gson gson = new Gson();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies"))
+                .GET()
+                .build();
+
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, resp.statusCode());
+        assertEquals("[]", resp.body());
+
+        Movie firstMovie = MoviesStore.add("Интерстеллар", 2014);
+        Movie secondMovie = MoviesStore.add("Начало", 2011);
+
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, resp.statusCode());
+        assertEquals(gson.toJson(List.of(firstMovie, secondMovie)), resp.body());
     }
 
     @Test
@@ -171,5 +192,39 @@ public class MoviesApiTest {
         resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         assertEquals(400, resp.statusCode());
         assertEquals(gson.toJson(ErrorResponse.INVALID_ID_ERROR), resp.body());
+    }
+
+    @Test
+    void filtrationForYear() throws Exception {
+        Gson gson = new Gson();
+        Movie added = MoviesStore.add("Начало", 2010);
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies?year=" + added.getYear()))
+                .GET()
+                .build();
+
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+        assertEquals(200, resp.statusCode());
+        assertEquals("[" + gson.toJson(added) + "]", resp.body());
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies?year=0"))
+                .GET()
+                .build();
+
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(404, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR), resp.body());
+
+        req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies?year=one"))
+                .GET()
+                .build();
+
+        resp = client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+        assertEquals(400, resp.statusCode());
+        assertEquals(gson.toJson(ErrorResponse.INVALID_YEAR_PARAM_ERROR), resp.body());
     }
 }

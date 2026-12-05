@@ -27,7 +27,8 @@ public class MoviesHandler extends BaseHttpHandler {
         String method = ex.getRequestMethod();
         if (method.equalsIgnoreCase("GET")) {
             String[] url = ex.getRequestURI().getPath().split("/");
-            if (url.length == 2 && url[1].equals("movies")) {
+            String query = ex.getRequestURI().getQuery();
+            if (url.length == 2 && url[1].equals("movies") && query == null) {
                 if (ms.getAllMoviesList().isEmpty()) {
                     sendJson(ex, 200, "[]");
                 } else {
@@ -45,6 +46,19 @@ public class MoviesHandler extends BaseHttpHandler {
                     }
                 } catch (NumberFormatException e) {
                     sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_ID_ERROR));
+                }
+            } else if (url.length == 2 && query != null) {
+                try {
+                    int year = Integer.parseInt(query.substring("year=".length()));
+
+                    List<Movie> foundMovies = ms.filter(year);
+                    if (foundMovies.isEmpty()) {
+                        sendJson(ex, 404, gson.toJson(ErrorResponse.MOVIE_NOT_FOUND_ERROR));
+                    } else {
+                        sendJson(ex, 200, gson.toJson(foundMovies));
+                    }
+                } catch (NumberFormatException e) {
+                    sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_YEAR_PARAM_ERROR));
                 }
             }
         } else if (method.equalsIgnoreCase("POST")) {

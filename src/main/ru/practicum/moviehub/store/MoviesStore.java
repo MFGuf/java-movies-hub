@@ -43,4 +43,10 @@ public class MoviesStore {
             return true;
         }
     }
+
+    public static List<Movie> filter(int year) {
+        return allMoviesList.stream()
+                .filter(movie -> movie.getYear() == year)
+                .toList();
+    }
 }
