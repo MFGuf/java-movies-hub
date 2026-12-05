@@ -138,6 +138,8 @@ public class MoviesHandler extends BaseHttpHandler {
                     sendJson(ex, 400, gson.toJson(ErrorResponse.INVALID_ID_ERROR));
                 }
             }
+        } else {
+            sendJson(ex, 405, gson.toJson(ErrorResponse.METHOD_NOT_ALLOWED_ERROR));
         }
     }
 }
